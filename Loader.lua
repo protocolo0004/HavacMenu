@@ -1,10 +1,18 @@
--- HAVAC LOADER | EXTERNAL LOADER INDEPENDENTE
--- Hospede este arquivo no GitHub e execute-o uma única vez pelo loadstring.
--- Não precisa colocar este código no campo UI Source/Original Code do Jnkie.
+--[[
+--  ______    ______    _____     _   _      _____    ______     _____    _____     _   _     _    _     ____  
+-- |  _  \   |  _  \   |_   _|   | \ | |    / ____|  |  ____|   / ____|  |_   _|   | \ | |   | |  | |   / __ \
+-- | |_) |   | |_) |     | |     |  \| |   | |       | |__     | (___      | |     |  \| |   | |__| |  | |  | |
+-- |  ___/   |    /      | |     | . ` |   | |       |  __|     \___ \     | |     | . ` |   |  __  |  | |  | |
+-- | |       | |\ \     _| |_    | |\  |   | |____   | |____    ____) |   _| |_    | |\  |   | |  | |  | |__| |
+-- |_|       |_| \_\   |_____|   |_| \_|    \_____|  |______|  |_____/   |_____|   |_| \_|   |_|  |_|   \____/
+--
+--               HAVAC LOADER          
+--]] 
+
 local CONFIG = {
     ownerId = "1155747",
-    freeService = "58527", -- HVC
-    premiumService = "68596", -- HAVAC PREMIUM
+    freeService = "58527",
+    premiumService = "68596",
     provider = "lootlabs",
     sdkUrl = "https://jnkie.com/sdk/library.lua",
     logo = "rbxassetid://108617992140495",
@@ -24,7 +32,7 @@ local StarterGui = game:GetService("StarterGui")
 local LocalPlayer = Players.LocalPlayer
 local env = (type(getgenv) == "function" and getgenv()) or _G
 if type(env[CONFIG.cleanupName]) == "function" then pcall(env[CONFIG.cleanupName]) end
-env.SCRIPT_KEY = "KEYLESS" -- libera a camada externa para exibir o loader
+env.SCRIPT_KEY = "KEYLESS"
 env.HAVAC_TARGET_KEY = nil
 env.UI_CLOSED = false
 env.HAVAC_ACCESS_TIER = nil
@@ -600,9 +608,7 @@ local function verifyAccess()
         tween(boxIcon, {ImageColor3 = color}, 0.2)
         glintIn(color)
         verifyLbl.Text = tierName
-
-        -- Este é um External Loader independente: após validar, baixa
-        -- diretamente UM único script protegido do Jnkie.
+            
         local scriptToken = tierOrError == "premium"
             and "82180cb023b9dad6324555ec3898cccf061875e817fd714decb36fb70caf17cf"
             or "10f049b2ee8c16ea10382f7a1a48fa8ac89d32cef4cae6069332961c9e40eab4"
@@ -708,12 +714,9 @@ local function cleanupUi()
 end
 env[CONFIG.cleanupName] = cleanupUi
 
--- Se houver key salva, valida automaticamente. Caso contrário, verifica
--- o acesso Keyless uma única vez, sem executar outro loader do Jnkie.
-if savedKey and Junkie then
+
     task.defer(verifyAccess)
 elseif Junkie then
-    -- Faz uma única validação Keyless pelo mesmo fluxo protegido de verificação.
     task.defer(function()
         if not finished and env.HAVAC_ACCESS_TIER == nil then
             input.Text = "KEYLESS"
