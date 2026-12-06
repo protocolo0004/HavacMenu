@@ -14,6 +14,9 @@ local CONFIG = {
     freeService = "58527",
     premiumService = "68596",
     provider = "lootlabs",
+    soucrePlaceId = 135336886725448,
+    deltaPlaceId = 73283852203739,
+    soucreUrl = "https://api.jnkie.com/api/v1/luascripts/public/11efde1222289881fd91dee0530e4e05d9da5cc55e04e66a22141f6e5c3b4f04/download",
     sdkUrl = "https://jnkie.com/sdk/library.lua",
     logo = "rbxassetid://108617992140495",
     guiName = "HAVACKey",
@@ -91,6 +94,39 @@ local function T(s) return PT[s] or s end
 local function notify(message)
     pcall(function() StarterGui:SetCore("SendNotification", {Title = "HAVAC", Text = message, Duration = 4}) end)
 end
+if game.PlaceId ~= CONFIG.soucrePlaceId and game.PlaceId ~= CONFIG.deltaPlaceId then
+    notify("Este mapa ainda não é compatível com o HAVAC Loader.")
+    return
+end
+
+if game.PlaceId == CONFIG.soucrePlaceId then
+    -- EB do Soucre: este destino está temporariamente em Keyless.
+    env.HAVAC_MAP_ROUTE = "soucre"
+    env.HAVAC_ACCESS_TIER = "free"
+    env.HAVAC_TARGET_KEY = "KEYLESS"
+    env.SCRIPT_KEY = "KEYLESS"
+
+    task.defer(function()
+        local httpOk, source = pcall(function() return game:HttpGet(CONFIG.soucreUrl) end)
+        if not httpOk or type(source) ~= "string" or source == "" then
+            warn("[HAVAC] Não foi possível baixar o script do EB do Soucre: " .. tostring(source))
+            return
+        end
+        if type(loadstring) ~= "function" then
+            warn("[HAVAC] Este executor não oferece loadstring.")
+            return
+        end
+        local compileOk, chunk, compileError = pcall(loadstring, source)
+        if not compileOk or type(chunk) ~= "function" then
+            warn("[HAVAC] Erro ao compilar o script do EB do Soucre: " .. tostring(compileError or chunk))
+            return
+        end
+        local runOk, runError = pcall(chunk)
+        if not runOk then warn("[HAVAC] Erro ao executar o EB do Soucre: " .. tostring(runError)) end
+    end)
+    return
+end
+env.HAVAC_MAP_ROUTE = "delta"
 local entry = {name = "Exército Brasileiro RP"}
 local PREVIEW = false
 local savedErr = nil
