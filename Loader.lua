@@ -646,15 +646,16 @@ local function verifyAccess()
 
         if env.HAVAC_EXTERNAL_LOAD_IN_PROGRESS then
             setStatus("Já existe um carregamento HAVAC em andamento.", C.warn)
+            notify("Já existe um carregamento HAVAC em andamento. Aguarde ou reexecute o loader.")
             return
         end
         env.HAVAC_EXTERNAL_LOAD_IN_PROGRESS = true
         env.SCRIPT_KEY = key
+        if type(getgenv) == "function" then pcall(function() getgenv().SCRIPT_KEY = key end) end
 
         task.spawn(function()
-            task.wait(0.45)
-            close(true)
-
+            setBusy(true)
+            setStatus("Key aprovada · baixando versão " .. tierName .. "...", color)
             local downloadUrl = "https://api.jnkie.com/api/v1/luascripts/public/"
                 .. scriptToken .. "/download"
 
@@ -664,25 +665,40 @@ local function verifyAccess()
 
             if not httpOk or type(protectedSource) ~= "string" or protectedSource == "" then
                 env.HAVAC_EXTERNAL_LOAD_IN_PROGRESS = nil
-                warn("[HAVAC] Falha ao baixar o script protegido do Jnkie: " .. tostring(protectedSource))
+                setBusy(false)
+                setStatus("Key aprovada, mas o download falhou. Tente novamente.", C.err)
+                warn("[HAVAC] Download " .. tierOrError .. " falhou em " .. downloadUrl .. ": " .. tostring(protectedSource))
+                notify("Key aprovada, mas não consegui baixar a versão " .. tierName .. ". Veja o console.")
                 return
             end
 
-            local compileOk, protectedChunk = pcall(function()
-                return loadstring(protectedSource)
-            end)
+            if type(loadstring) ~= "function" then
+                env.HAVAC_EXTERNAL_LOAD_IN_PROGRESS = nil
+                setBusy(false)
+                setStatus("Key aprovada, mas este executor não tem loadstring.", C.err)
+                warn("[HAVAC] loadstring indisponível após validar a key.")
+                notify("O executor não consegue compilar o script. Veja o console.")
+                return
+            end
+
+            local compileOk, protectedChunk, compileError = pcall(loadstring, protectedSource)
 
             if not compileOk or type(protectedChunk) ~= "function" then
                 env.HAVAC_EXTERNAL_LOAD_IN_PROGRESS = nil
-                warn("[HAVAC] O Jnkie retornou um conteúdo que não pôde ser compilado: " .. tostring(protectedChunk))
+                setBusy(false)
+                setStatus("Key aprovada, mas o script baixado não compilou.", C.err)
+                warn("[HAVAC] Compilação " .. tierOrError .. " falhou: " .. tostring(compileError or protectedChunk))
+                notify("O script foi baixado, mas falhou ao compilar. Veja o console.")
                 return
             end
 
+            close(true)
             local runOk, runErr = pcall(protectedChunk)
             env.HAVAC_EXTERNAL_LOAD_IN_PROGRESS = nil
 
             if not runOk then
                 warn("[HAVAC] Erro ao iniciar o script " .. tierOrError .. ": " .. tostring(runErr))
+                notify("Key aprovada, mas a versão " .. tierName .. " falhou ao iniciar. Veja o console.")
                 return
             end
 
