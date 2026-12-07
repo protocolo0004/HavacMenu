@@ -13,7 +13,7 @@ local CONFIG = {
     ownerId = "1155747",
     freeService = "58527",
     premiumService = "68596",
-    provider = "Get free key (feh)",
+    provider = "lootlabs",
     soucrePlaceId = 135336886725448,
     deltaPlaceId = 73283852203739,
     soucreUrl = "https://api.jnkie.com/api/v1/luascripts/public/11efde1222289881fd91dee0530e4e05d9da5cc55e04e66a22141f6e5c3b4f04/download",
@@ -602,12 +602,7 @@ local function verifyAccess()
     setBusy(true)
     setStatus(T("Checking the key..."), C.dim)
     task.spawn(function()
-        local callOk, accepted, tierOrError
-        if key == "KEYLESS" then
-            callOk, accepted, tierOrError = pcall(validateWith, CONFIG.freeService, key, true)
-        else
-            callOk, accepted, tierOrError = pcall(validateBoth, key)
-        end
+        local callOk, accepted, tierOrError = pcall(validateBoth, key)
         if finished then return end
         setBusy(false)
         if not callOk then showError("HTTP_ERROR"); task.spawn(shake); return end
@@ -753,10 +748,6 @@ env[CONFIG.cleanupName] = cleanupUi
 if savedKey and Junkie then
     task.defer(verifyAccess)
 elseif Junkie then
-    task.defer(function()
-        if not finished and env.HAVAC_ACCESS_TIER == nil then
-            input.Text = "KEYLESS"
-            verifyAccess()
-        end
-    end)
+    -- No EB do Delta sempre pedimos uma key real; KEYLESS só é usado na rota do Soucre.
+    task.defer(function() if not finished then input:CaptureFocus() end end)
 end
