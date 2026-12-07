@@ -100,7 +100,7 @@ if game.PlaceId ~= CONFIG.soucrePlaceId and game.PlaceId ~= CONFIG.deltaPlaceId 
 end
 
 if game.PlaceId == CONFIG.soucrePlaceId then
-    -- EB do Soucre: este destino está temporariamente em Keyless.
+    -- EB do Soucre
     env.HAVAC_MAP_ROUTE = "soucre"
     env.HAVAC_ACCESS_TIER = "free"
     env.HAVAC_TARGET_KEY = "KEYLESS"
@@ -371,7 +371,7 @@ local function button(text, iconName, primary, order, width)
     end))
     return b, lbl, ic
 end
-local hasDiscord = false -- Discord aparece somente no card dourado Premium
+local hasDiscord = false
 local verifyBtn, verifyLbl, verifyIcon = button(T("Verify"), "play", true, 1, hasDiscord and 0.38 or 0.5)
 local getBtn, getLbl = button(T("Get key"), "copy", false, 2, hasDiscord and 0.34 or 0.5)
 local discordBtn = hasDiscord and button("Discord", "globe", false, 3, 0.28) or nil
@@ -764,6 +764,5 @@ env[CONFIG.cleanupName] = cleanupUi
 if savedKey and Junkie then
     task.defer(verifyAccess)
 elseif Junkie then
-    -- No EB do Delta sempre pedimos uma key real; KEYLESS só é usado na rota do Soucre.
     task.defer(function() if not finished then input:CaptureFocus() end end)
 end
