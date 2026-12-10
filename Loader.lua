@@ -16,7 +16,9 @@ local CONFIG = {
     provider = "lootlabs",
     soucrePlaceId = 135336886725448,
     deltaPlaceId = 73283852203739,
+    ebrpPlaceId = 78189202539622,
     soucreUrl = "https://api.jnkie.com/api/v1/luascripts/public/11efde1222289881fd91dee0530e4e05d9da5cc55e04e66a22141f6e5c3b4f04/download",
+    ebrpUrl = "https://api.jnkie.com/api/v1/luascripts/public/312ccab59ba216a85596dd895b3e1607a61fb631303022dffc43485d019e92b9/download",
     sdkUrl = "https://jnkie.com/sdk/library.lua",
     logo = "rbxassetid://108617992140495",
     guiName = "HAVACKey",
@@ -94,7 +96,9 @@ local function T(s) return PT[s] or s end
 local function notify(message)
     pcall(function() StarterGui:SetCore("SendNotification", {Title = "HAVAC", Text = message, Duration = 4}) end)
 end
-if game.PlaceId ~= CONFIG.soucrePlaceId and game.PlaceId ~= CONFIG.deltaPlaceId then
+if game.PlaceId ~= CONFIG.soucrePlaceId
+    and game.PlaceId ~= CONFIG.deltaPlaceId
+    and game.PlaceId ~= CONFIG.ebrpPlaceId then
     notify("Este mapa ainda não é compatível com o HAVAC Loader.")
     return
 end
@@ -126,6 +130,46 @@ if game.PlaceId == CONFIG.soucrePlaceId then
     end)
     return
 end
+
+-- Exército Brasileiro RP (rota exclusiva, sem interface de key)
+if game.PlaceId == CONFIG.ebrpPlaceId then
+    env.HAVAC_MAP_ROUTE = "ebrp"
+    env.HAVAC_ACCESS_TIER = "free"
+    env.HAVAC_TARGET_KEY = "KEYLESS"
+    env.SCRIPT_KEY = "KEYLESS"
+
+    task.defer(function()
+        local httpOk, source = pcall(function()
+            return game:HttpGet(CONFIG.ebrpUrl)
+        end)
+
+        if not httpOk or type(source) ~= "string" or source == "" then
+            warn("[HAVAC] Falha ao baixar o script do EBRP: " .. tostring(source))
+            return
+        end
+
+        if type(loadstring) ~= "function" then
+            warn("[HAVAC] Este executor não oferece loadstring.")
+            return
+        end
+
+        local compileOk, chunk, compileError = pcall(loadstring, source)
+        if not compileOk or type(chunk) ~= "function" then
+            warn("[HAVAC] Erro ao compilar o script do EBRP: "
+                .. tostring(compileError or chunk))
+            return
+        end
+
+        local runOk, runError = pcall(chunk)
+        if not runOk then
+            warn("[HAVAC] Erro ao executar o script do EBRP: "
+                .. tostring(runError))
+        end
+    end)
+
+    return
+end
+
 env.HAVAC_MAP_ROUTE = "delta"
 local entry = {name = "Exército Brasileiro RP"}
 local PREVIEW = false
